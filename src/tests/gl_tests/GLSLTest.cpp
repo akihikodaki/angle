@@ -18376,13 +18376,16 @@ void main() {
 }
 
 // Test coverage of the mix(float, float, bool) overload which was missing in Metal translation
+//
+// The overload must select values instead of returning their linear blend;
+// i.e., Inf not selected must not affect the results.
 TEST_P(GLSLTest_ES3, MixFloatFloatBool)
 {
     constexpr char kFS[] = R"(#version 300 es
 precision highp float;
 out vec4 fragColor;
 void main() {
-    vec4 testData = vec4(0.0, 1.0, 0.5, 0.25);
+    vec4 testData = vec4(-1.0 / 0.0, 1.0, 0.5, 0.25);
     float scalar = mix(testData.x, testData.y, testData.x < 0.5);
     vec2 vector = mix(testData.xy, testData.xw, bvec2(testData.x < 0.5, testData.y < 0.5));
     fragColor = vec4(scalar, vector.x, vector.y, 1);
